@@ -1,7 +1,6 @@
 ---
 name: decide
-description: Reach thoughtful decisions through incremental interrogation. Use on exact 'decide'.
-disable-model-invocation: true
+description: Facilitate thoughtful decisions through incremental interrogation. Use only on exact `/decide`.
 metadata:
   docs: https://github.com/a-laughlin/agentic-resources/tree/main/skills/decide
 ---
