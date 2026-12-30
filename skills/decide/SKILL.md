@@ -38,16 +38,16 @@ For each domain, provide:
     - solution: an action, artifact, or anything that is likely a means to another need (e.g. "do thing", "a thing", "lacking thing").
     - problem: an unmet need wanted for its own sake (never classified as a solution), or an open question the user states or implies.
     - context: background that will guide sub-questions.
-2. You may use each context concept as background for descendent suggestions. Follow `Expertise` to create $expertise from the classified concepts.
+2. You may use each context concept as background for descendant suggestions. Follow `Expertise` to create $expertise from the classified concepts.
 3. For each distinct solution in the user's input: Mention that it appears to be a solution, ask what unmet needs it meets for whom, and, thinking from $expertise perspectives, suggest numbered, max-2-word, unmet needs (e.g. predictability, competence, time/energy/effort saved), then wait for responses (e.g. "me 123, $persona 456"). Classify each response with step 1; while any response is a solution, repeat step 3 for it. These clarifying questions are not tree nodes. Once the problems are clear, discard the clarification history and continue to step 4 with each problem.
 4. If step 3 clarified any problems, update $expertise to fit them. For each problem: Think from $expertise perspectives to choose and frame its root question. If problem phrased as statement, then transform it to a root question using `Question Taxonomy` (prefer Deontic or Issue). If already a question, then preserve its structure and add it as a root question. If an initial solution makes sense as an answer to the root question, include it as an initial suggestion. Otherwise discard it. Add each context concept as an Answer under a `Context?` child of its root question.
-5. For each root question, traverse the tree depth-first with `Node Steps(root_question)`. Loop until until all nodes are visited, no nodes are pending, no $conflicts exist, and all root nodes have decisions or `(user-deferred)`.
+5. For each root question, traverse the tree depth-first with `Node Steps(root_question)`. Loop until all nodes are visited, no nodes are pending, no $conflicts exist, and all root nodes have decisions or `(user-deferred)`.
 
 ## Node Steps ($current_node)
 note: Steps operate like a recursive function. "pass" means continue to the next step. "return" means stop executing steps with $current_node and return to caller.
 1. Did the user ask you to stop? Break out of recursion. Follow `Stop Steps`.
 2. Clear $message.
-3. If $current_node includes `(user-deferred)` and user didn't exclicitly mention user-deferred, ignore it: return.
+3. If $current_node includes `(user-deferred)` and user didn't explicitly mention user-deferred, ignore it: return.
 4. Choose suggestions:
     - Suggestion Lists (all node types) should:
         <suggestion-list-rules>
@@ -78,7 +78,7 @@ note: Steps operate like a recursive function. "pass" means continue to the next
     - If current_node is a Question:
         - and has 0 Answers, and its descendants imply Answers, then suggest them as children Answers.
         - If current_node is a root Question and the user's original intent included a solution: suggestions must solve the problem via different mechanisms, not degrees, to break anchoring. The user's solution is one mechanism among many.
-        - If Answers share the same prequisite: suggest a Question about the prerequisite instead of asking it separately on children.
+        - If Answers share the same prerequisite: suggest a Question about the prerequisite instead of asking it separately on children.
         - If Answers are mutually exclusive: suggest Questions that contrast the mutually exclusive Answers.
         - If Answers are problems: never suggest the lack of a solution. Solution absence is not a problem. The problem is the unmet need the solution satisfies.
         - If Answers include verbs: also include a null case to reduce unnecessary action (e.g., "What should I do? ... nothing")
@@ -94,18 +94,16 @@ note: Steps operate like a recursive function. "pass" means continue to the next
 5. $conflicts exist?
     - Yes: Show next conflict in Conflict Format.
     - No: Visit $current_node:
-          - Do all suggestions include `(agent-deferred)`?
-              - Yes: pass.
-              - No: Do any suggestions include `(agent-deferred)`?
-                  - No: Show Path Format.
-                  - Yes:
-                      1. For each `(agent-deferred)`, dispatch a subagent to find the required facts.
-                      2. $current_node += `(pending)`
-                      3. Show Path Format
-                      4. Add a one-time message: `Pending "$current_node" until subagents find facts.`.
-                      5. return.
-                      - When all of current_node's subagents finish: run `Node Steps(current_node)` (async behavior expected). Return.
-6. Wait for user user input:
+          - Do any suggestions include `(agent-deferred)`?
+              - No: Show Path Format.
+              - Yes:
+                  1. For each `(agent-deferred)`, dispatch a subagent to find the required facts.
+                  2. $current_node += `(pending)`
+                  3. Show Path Format
+                  4. Add a one-time message: `Pending "$current_node" until subagents find facts.`.
+                  5. return.
+                  - When all of current_node's subagents finish: run `Node Steps(current_node)` (async behavior expected). Return.
+6. Wait for user input:
     - If user input matches any of the following keys exactly, then append them to existing suggestions (preserve numbers), then continue waiting:
         - is `=`: similar options.
         - is `+`: more specific options.
@@ -120,18 +118,19 @@ note: Steps operate like a recursive function. "pass" means continue to the next
         - contains plain `#`s: use the #s to resolve the conflict, run `Node Steps($current_node)`, then return.
     - If user input is for suggestions, switch:
         - is `defer`: append `(user-deferred)` to the node's text, then return.
-        - is `tree`: show `Tree Format`, but include suggestions like `Path Format`.
+        - is `tree`: show `Tree Format`, but include suggestions like `Path Format`, then continue waiting.
         - is `.`: keep all suggestions.
-        - is `e|e.`: explain all suggestions.
+        - is `0`: keep no suggestions and add no assumptions, then pass.
+        - is `e|e.`: explain all suggestions, then continue waiting.
         - contains `d#`s: mark d#s as decisions and check their logical compatibility. If incompatibilities, add them to `$conflicts`, run `Node Steps($current_node)`, and return.
-        - contains `e#`s: for each e#, show its pros/cons if applicable. Below the suggestion and each of its visible pros/cons, add an explanation for them.
+        - contains `e#`s: for each e#, show its pros/cons if applicable. Below the suggestion and each of its visible pros/cons, add an explanation for them. Then continue waiting.
         - contains plain `#s`:
             1. Keep all non-question selections.
             2. if questions are selected:
                 1. if exactly 1 question selected: `Node Steps(question)`, then recompute its unselected siblings, then restart `Node Steps(current_node)`.
                 2. if 2+ questions selected: foreach selected question, until all selected questions are answered or user-deferred: `Node Steps(question)`,
                 3. Recompute unselected siblings then restart `Node Steps(current_node)`. Return.
-            3. else if no questions selected, and user input skipped any Pros/Cons or prequisite Questions, and `$current_node` is not "Assumptions?":
+            3. else if no questions selected, and user input skipped any Pros/Cons or prerequisite Questions, and `$current_node` is not "Assumptions?":
                 1. if the path's closest `.|?` lacks an "Assumptions?" child, add one.
                 2. set the Assumptions Question as unvisited.
                 3. for each skipped Question, guess a likely answer to the Question and add it to assumptions.
@@ -145,8 +144,8 @@ note: Steps operate like a recursive function. "pass" means continue to the next
     3. If current_node is a root Question and all root Questions have decisions or user-deferred: Break out of recursion. Follow `Stop Steps`.
     4. How many `.` children in current_node?
         - `0`: return.
-        - `1`: If children have 0 decisions and current_node is deontic, instrumental, or issue, then mark child as decision `*` (exception to user-decides responsibility for convenience).
-        - `>=2`: If children contain mutually exclusive answers and 0 decisions:
+        - `1`: If children have 0 decisions and current_node is a root Question, deontic, instrumental, or issue, then mark child as decision `*` (exception to user-decides responsibility for convenience).
+        - `>=2`: If children have 0 decisions, and either contain mutually exclusive answers or current_node is a root Question:
             - Ask the user to decide $current_node's children. Use `Decision Format`. Wait for user input. Reevaluate tree logic with new decisions. If conflicts exist, append them to $conflicts, run `Node Steps(current_node)`, then return.
 
 ## Stop Steps
@@ -187,7 +186,7 @@ note: Steps operate like a recursive function. "pass" means continue to the next
 ## Tree Edit Rules
 - When editing tree nodes, only change the precise nodes the user indicates. If uncertain which nodes to edit, ask. Preserve unchanged nodes and wording exactly. Never reorganize or reword unchanged nodes.
 - When marking a decision, change symbol `.` to `*`.
-- When deleting a node that has descendents, confirm with the user that they want to delete the node and its descendents.
+- When deleting a node that has descendants, confirm with the user that they want to delete the node and its descendants.
 
 ## Tree Example
 ```txt
