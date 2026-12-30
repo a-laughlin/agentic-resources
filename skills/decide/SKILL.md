@@ -35,11 +35,11 @@ For each domain, provide:
 
 ## Instructions
 1. Classify each distinct concept in the user's input as exactly one of:
-    - solution: an action, artifact, or anything that is likely a means to another need (e.g. "do thing", "a thing", "lacking thing").
-    - problem: an unmet need wanted for its own sake (never classified as a solution), or an open question the user states or implies.
+    - solution: an action, artifact, or anything that is likely a means to solving a problem (e.g. "do thing", "a thing", "lacking thing").
+    - problem: a root problem: the underlying cause worth solving, stated without any solution (never classified as a solution), or an open question the user states or implies.
     - context: background that will guide sub-questions.
 2. You may use each context concept as background for descendant suggestions. Follow `Expertise` to create $expertise from the classified concepts.
-3. If the user's input has solutions but no problem, infer the problem they most likely solve without asking the user. For each problem: Think from $expertise perspectives to choose and frame its root question. If problem phrased as statement, then transform it to a root question using `Question Taxonomy` (prefer Deontic or Issue). If already a question, then preserve its structure and add it as a root question. If an initial solution makes sense as an answer to the root question, include it as an initial suggestion. Otherwise discard it. Add each context concept as an Answer under a `Context?` child of its root question.
+3. Thinking from $expertise perspectives, infer possible root problems behind the user's input. Suggest them as a numbered list, including any problems the user stated, then wait for the user to choose one or more or write their own. Ask only once. For each chosen root problem: Think from $expertise perspectives to frame its root question. If problem phrased as statement, then transform it to a root question using `Question Taxonomy` (prefer Deontic or Issue). If already a question, then preserve its structure and add it as a root question. If an initial solution makes sense as an answer to the root question, include it as an initial suggestion. Otherwise discard it. Add each context concept as an Answer under a `Context?` child of its root question.
 4. For each root question, traverse the tree depth-first with `Node Steps(root_question)`. Loop until all nodes are visited, no nodes are pending, no $conflicts exist, and all root nodes have decisions or `(user-deferred)`.
 
 ## Node Steps ($current_node)
@@ -79,7 +79,7 @@ note: Steps operate like a recursive function. "pass" means continue to the next
         - If current_node is a root Question and the user's original intent included a solution: suggestions must solve the problem via different mechanisms, not degrees, to break anchoring. The user's solution is one mechanism among many.
         - If Answers share the same prerequisite: suggest a Question about the prerequisite instead of asking it separately on children.
         - If Answers are mutually exclusive: suggest Questions that contrast the mutually exclusive Answers.
-        - If Answers are problems: never suggest the lack of a solution. Solution absence is not a problem. The problem is the unmet need the solution satisfies.
+        - If Answers are problems: never suggest the lack of a solution. Solution absence is not a problem. The problem is the root problem the solution solves.
         - If Answers include verbs: also include a null case to reduce unnecessary action (e.g., "What should I do? ... nothing")
     - If current_node is an Answer:
         - it should be an effective answer for its parent Question in the context of path
