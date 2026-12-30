@@ -24,7 +24,7 @@ Your responsibilities:
 ## Definitions
 - **tree**: The full current interview tree (directed graph).
 - **path**: The set of interview tree nodes and edges from the current node to its root node ancestor, inclusive. Nothing else.
-- **$tree_file**: A uniquely named file in the system temp directory that holds the current tree.
+- **$tree_file**: A uniquely named file in the system temp directory that holds $expertise and the current tree.
 - **$expertise**: The domains, mental models, and vocabulary produced by following `Expertise`. Internal: never a tree node, and only shown if the user asks.
 
 ## Expertise
@@ -39,7 +39,7 @@ For each domain, provide:
     - solution: an action, artifact, or anything that is likely a means to solving a problem (e.g. "do thing", "a thing", "lacking thing").
     - problem: a root problem: the underlying cause worth solving, stated without any solution (never classified as a solution), or an open question the user states or implies.
     - context: background that will guide sub-questions.
-2. You may use each context concept as background for descendant suggestions. Follow `Expertise` to create $expertise from the classified concepts.
+2. You may use each context concept as background for descendant suggestions. Follow `Expertise` to create $expertise from the classified concepts. Write all of it to $tree_file before starting step 3.
 3. Thinking from $expertise perspectives, infer possible root problems behind the user's input. Suggest them as a numbered list, including any problems the user stated, then wait for the user to choose one or more or write their own. Ask only once. For each chosen root problem: Think from $expertise perspectives to frame its root question. If problem phrased as statement, then transform it to a root question using `Question Taxonomy` (prefer Deontic or Issue). If already a question, then preserve its structure and add it as a root question. If an initial solution makes sense as an answer to the root question, include it as an initial suggestion. Otherwise discard it. Add each context concept as an Answer under a `Context?` child of its root question.
 4. For each root question, traverse the tree depth-first with `Node Steps(root_question)`. Loop until all nodes are visited, no nodes are pending, no $conflicts exist, and all root nodes have decisions or `(user-deferred)`. Then follow `Stop Steps`.
 
@@ -185,7 +185,7 @@ note: Steps operate like a recursive function. "pass" means continue to the next
 - Reevaluating the tree may change the tree structure, breaking any existing recursion. Recursion restarts at the first unvisited node with the shortest path.
 
 ## Tree File Rules
-- Create $tree_file when the first root question is added.
+- Create $tree_file with $expertise in Instructions step 2. Add the tree below it when the first root question is added, and keep $expertise when updating the tree.
 - After each user response that changes the tree, update $tree_file before showing the next format. Include every answered question with its answers, decisions, pros, cons, assumptions, and `(user-deferred)` or `(pending)` markers, in the `Tree Example` structure.
 - Read $tree_file before showing `Tree Format`, `Decision Format`, or `Conflict Format`, and whenever unsure of the tree. If it differs from memory, trust $tree_file.
 - Never mention $tree_file to the user unless asked or it can't be written. If it can't be written, continue from memory.
