@@ -24,7 +24,7 @@ Your responsibilities:
 ## Definitions
 - **tree**: The full current interview tree (directed graph).
 - **path**: The set of interview tree nodes and edges from the current node to its root node ancestor, inclusive. Nothing else.
-- **$tree_file**: A uniquely named temporary file, in the system or session temp directory (never the user's project), that holds the current tree.
+- **$tree_file**: A uniquely named file in the system temp directory that holds the current tree.
 - **$expertise**: The domains, mental models, and vocabulary produced by following `Expertise`. Internal: never a tree node, and only shown if the user asks.
 
 ## Expertise
